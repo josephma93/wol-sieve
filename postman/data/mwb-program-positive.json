@@ -232,5 +232,22 @@
         "url": "https://www.jw.org/finder?prefer=content&wtlocale=S&pub=ijwwd"
       }
     }
+  },
+  {
+    "id": "mwb_program_202026402_inline_donation_link",
+    "url": "https://wol.jw.org/es/wol/d/r4/lp-s/202026402",
+    "why": "Christian Living section 7 ends with one paragraph containing an inline external link. Preserve the complete paragraph and link destination.",
+    "expected": {
+      "christianLivingInlineLink": {
+        "sectionNumber": 7,
+        "text": "¿Cómo puedes hacer donaciones voluntarias para apoyar la obra de los testigos de Jehová? En la aplicación JW Library®, haz clic en el botón “Donaciones”, que aparece al final de la pantalla de inicio. También puedes visitar donate.jw.org. En muchos países encontrarás el documento Preguntas frecuentes sobre donaciones a los testigos de Jehová haciendo clic en el botón “Preguntas frecuentes”.",
+        "externalLinks": [
+          {
+            "text": "donate.jw.org",
+            "url": "https://donate.jw.org/"
+          }
+        ]
+      }
+    }
   }
 ]

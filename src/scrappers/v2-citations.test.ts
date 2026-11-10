@@ -205,6 +205,38 @@ beforeEach(() => {
 });
 
 describe('v2 citation scraper contracts', () => {
+	it('keeps the final donation paragraph and its inline link in one Christian Living block', async () => {
+		// WOL 202026402, section 7, paragraph 39.
+		const html = `<div class="bodyTxt">
+			<h3 id="p3">Starting Song</h3>
+			<h3 class="dc-icon--music">Middle Song</h3>
+			<h3>7. Donations</h3>
+			<div class="du-color--textSubdued"><p>(15 mins.) Discussion.</p></div>
+			<p id="p39" data-pid="39">¿Cómo puedes hacer donaciones voluntarias para apoyar la obra de los testigos de Jehová? En la aplicación JW Library®, haz clic en el botón “Donaciones”, que aparece al final de la pantalla de inicio. También puedes visitar <a href="https://donate.jw.org/">donate.jw.org</a>. En muchos países encontrarás el documento <em>Preguntas frecuentes sobre donaciones a los testigos de Jehová</em> haciendo clic en el botón “Preguntas frecuentes”.</p>
+			<h3>8. Congregation Bible Study</h3>
+			<div><p>(30 mins.) Study.</p></div>
+			<h3>Closing Song</h3>
+		</div>`;
+		const text =
+			'¿Cómo puedes hacer donaciones voluntarias para apoyar la obra de los testigos de Jehová? En la aplicación JW Library®, haz clic en el botón “Donaciones”, que aparece al final de la pantalla de inicio. También puedes visitar donate.jw.org. En muchos países encontrarás el documento Preguntas frecuentes sobre donaciones a los testigos de Jehová haciendo clic en el botón “Preguntas frecuentes”.';
+		const [section] = await extractChristianLivingV2({ html });
+
+		expect(section.content).toEqual([
+			{
+				kind: 'text',
+				payload: {
+					text,
+					textWithCitations: text,
+					citations: [],
+					externalLinks: [{ text: 'donate.jw.org', url: 'https://donate.jw.org/' }],
+				},
+			},
+		]);
+		expect(section.plainText).toBe(`Discussion.\n${text}`);
+		expect(mocks.getHtmlContent).not.toHaveBeenCalled();
+		expect(mocks.getJsonContent).not.toHaveBeenCalled();
+	});
+
 	it('preserves Christian Living content order, structure, media, and external links', async () => {
 		const christianLivingHtml = `
 			<div class="bodyTxt">
