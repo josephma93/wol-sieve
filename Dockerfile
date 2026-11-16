@@ -1,5 +1,5 @@
 # Stage 1: Install dependencies
-FROM node:22-alpine AS builder
+FROM node:26.13.1-alpine AS builder
 
 WORKDIR /app
 
@@ -12,7 +12,7 @@ RUN npm ci --omit=dev
 COPY ./dist ./dist
 
 # Stage 2: Runtime image with matching Node toolchain
-FROM node:22-alpine
+FROM node:26.13.1-alpine
 
 WORKDIR /app
 

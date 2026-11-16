@@ -20,6 +20,20 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
 
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version-file: '.nvmrc'
+
+      - name: Install
+        run: npm ci
+
+      - name: Build project
+        run: npm run build
+
+      - name: Unit tests
+        run: npm run test:run
+
       - name: Live Postman sanity
         env:
           SANITY_REPORT_DIR: ${{ runner.temp }}/wol-sieve-sanity

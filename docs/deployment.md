@@ -9,7 +9,7 @@ Use [Local development](local-development.md#install-and-start) for dependency i
 ## Build and run
 
 The [Dockerfile](../Dockerfile) copies compiled output from `dist/`; it does not compile TypeScript.
-It uses Node.js 22 Alpine images, installs production dependencies, and runs the service as the `node` user.
+It uses Node.js 26.13.1 Alpine images, installs production dependencies, and runs the service as the `node` user.
 
 1. Compile the project.
 
@@ -57,6 +57,7 @@ The command uploads the image and updates its `latest` tag.
 
 [The workflow](../.github/workflows/docker-image.yml) runs [live regression checks](testing.md#live-regression)
 on pull requests targeting `main` and pushes to `main`.
+It also builds the project and runs unit tests with the Node.js version in `.nvmrc`.
 It uploads available sanity reports as the `postman-sanity` artifact, retained for seven days.
 
 On pushes to `main`, a successful sanity check enables the image build and publish job.

@@ -10,6 +10,7 @@ Prerequisites: nvm, the Node.js version in [.nvmrc](../.nvmrc), and Internet acc
 1. Select the project Node.js version.
 
     ```bash
+    nvm install
     nvm use
     ```
 

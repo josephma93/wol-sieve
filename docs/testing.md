@@ -30,7 +30,7 @@ With Docker running and Internet access available, run:
 ```
 
 The script installs locked dependencies, builds the current source, and tests a temporary API in Docker.
-It runs the curated Postman suites through Newman.
+It uses the Node.js version in `.nvmrc` and runs the curated Postman suites through Newman.
 It does not run the Vitest unit suite.
 See [Postman reports](../postman/README.md#run-the-complete-check) for output locations and failure handling.
 
