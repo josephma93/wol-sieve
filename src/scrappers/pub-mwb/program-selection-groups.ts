@@ -73,11 +73,16 @@ export function getAndValidateSongSelections($: CheerioAPI): {
 	closingSong: CheerioSelection;
 } {
 	const startingSong = $(CONSTANTS.PUB_MWB_CSS_SELECTOR_STARTING_SONG);
-	const middleSong = $(CONSTANTS.PUB_MWB_CSS_SELECTOR_MIDDLE_SONG);
-	const closingSong = $(CONSTANTS.PUB_MWB_CSS_SELECTOR_FINAL_SONG);
-	assertIsH3(startingSong);
-	assertIsH3(middleSong);
-	assertIsH3(closingSong);
+	const paragraphLayout = startingSong.is('p');
+	const middleSong = paragraphLayout
+		? $(CONSTANTS.PUB_MWB_CSS_SELECTOR_CHRISTIAN_LIVING_HEADLINE).next()
+		: $(CONSTANTS.PUB_MWB_CSS_SELECTOR_MIDDLE_SONG);
+	const closingSong = paragraphLayout
+		? startingSong.parent().children().last()
+		: $(CONSTANTS.PUB_MWB_CSS_SELECTOR_FINAL_SONG);
+	for (const song of [startingSong, middleSong, closingSong]) {
+		assertSelectionIs(song, paragraphLayout ? 'p' : 'h3');
+	}
 	const songs = $([startingSong[0], middleSong[0], closingSong[0]]);
 	return { songs, startingSong, middleSong, closingSong };
 }
@@ -93,8 +98,12 @@ function getAndValidateGodsTreasuresSelections(
 	$: CheerioAPI,
 	fieldMinistryHeadline: Cheerio<any>,
 ): GodsTreasuresSelections {
-	const treasuresTalk = $(CONSTANTS.PUB_MWB_CSS_SELECTOR_TREASURES_TALK);
-	const points2and3 = treasuresTalk.nextUntil(fieldMinistryHeadline);
+	const paragraphLayout = $(CONSTANTS.PUB_MWB_CSS_SELECTOR_STARTING_SONG).is('p');
+	const treasuresHeading = $('.bodyTxt > .dc-icon--gem').nextAll('h3').first();
+	const treasuresTalk = paragraphLayout
+		? $('.bodyTxt > .dc-icon--gem').nextUntil(treasuresHeading.next().next())
+		: $(CONSTANTS.PUB_MWB_CSS_SELECTOR_TREASURES_TALK);
+	const points2and3 = (paragraphLayout ? treasuresHeading.next() : treasuresTalk).nextUntil(fieldMinistryHeadline);
 	if (points2and3.length !== 4) {
 		const msg = `Unexpected number of elements for points 2 and 3. Expected 4, got ${points2and3.length}`;
 		log.error(msg);
@@ -126,10 +135,12 @@ function getAndValidateChristianLivingSelections(
 	middleSong: CheerioSelection,
 	closingSong: CheerioSelection,
 ): ChristianLivingSelections {
-	const bibleStudyHeadline = closingSong.prevAll('h3').first();
+	const bibleStudyHeadline = closingSong.is('p')
+		? closingSong.prevAll('h3').eq(1)
+		: closingSong.prevAll('h3').first();
 	assertIsH3(bibleStudyHeadline);
 	const christianLiving = middleSong.nextUntil(bibleStudyHeadline);
-	const bibleStudySiblings = closingSong.prevUntil(bibleStudyHeadline);
+	const bibleStudySiblings = (closingSong.is('p') ? closingSong.prev() : closingSong).prevUntil(bibleStudyHeadline);
 	const bibleStudy = bibleStudySiblings.add(bibleStudyHeadline);
 	return { christianLiving, bibleStudy };
 }

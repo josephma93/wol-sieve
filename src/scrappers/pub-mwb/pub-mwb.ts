@@ -418,6 +418,10 @@ function parseSectionHeadlineDataFromElement($element: CheerioSelection): Sectio
 	};
 }
 
+function hasTimeBoxPrefix(text: string): boolean {
+	return /^\s*\(\d+\s+[^)]+\)/.test(text);
+}
+
 /**
  * Finds and extracts the time box number from the given selection.
  * @param $selection The selection from which to extract the time box number.
@@ -427,7 +431,13 @@ function parseSectionHeadlineDataFromElement($element: CheerioSelection): Sectio
 function getTimeBoxFromElement($selection: CheerioSelection): number {
 	log.info('Extracting time box from element');
 	const msg = `No selection found for element with time box information.`;
-	let $lineWithTimeBox = cheerio.load($selection.toString())(CONSTANTS.PUB_MWB_CSS_SELECTOR_LINE_WITH_TIME_BOX);
+	const $content = cheerio.load($selection.toString());
+	let $lineWithTimeBox = $content(CONSTANTS.PUB_MWB_CSS_SELECTOR_LINE_WITH_TIME_BOX);
+	if (!$lineWithTimeBox.length) {
+		$lineWithTimeBox = $content('p')
+			.filter((_, element) => hasTimeBoxPrefix($content(element).text()))
+			.first();
+	}
 	if (!$lineWithTimeBox.length) {
 		if ($selection.parent().is(CONSTANTS.PUB_MWB_CSS_SELECTOR_BLEED_EDGE_GROUPS)) {
 			// bleed edge scenarios
@@ -707,8 +717,11 @@ export async function extractTreasuresTalkV2(input: ExtractionContextOptions): P
 
 	input.selectionBuilder = ($) => buildGodsTreasuresSelections($).treasuresTalk;
 	const { selection: $treasuresTalkSelection } = createExtractionContext(input);
+	const separateElements = $treasuresTalkSelection.filter('h3').length > 0;
 	const headlineData = parseSectionHeadlineDataFromElement(
-		$treasuresTalkSelection.find(CONSTANTS.PUB_MWB_CSS_SELECTOR_LINE_WITH_SECTION_NUMBER),
+		separateElements
+			? $treasuresTalkSelection.filter('h3')
+			: $treasuresTalkSelection.find(CONSTANTS.PUB_MWB_CSS_SELECTOR_LINE_WITH_SECTION_NUMBER),
 	);
 
 	const result: TreasuresTalkDataV2 = {
@@ -718,7 +731,7 @@ export async function extractTreasuresTalkV2(input: ExtractionContextOptions): P
 		content: [],
 	};
 
-	const $children = buildDirectChildSelection($treasuresTalkSelection);
+	const $children = separateElements ? $treasuresTalkSelection : buildDirectChildSelection($treasuresTalkSelection);
 	const contentGroupPromises: Promise<TreasuresTalkContentItem[]>[] = [];
 
 	for (let i = 0; i < $children.length; i++) {
@@ -993,6 +1006,7 @@ async function buildFieldMinistryCitationTextBlock(
 		}
 
 		const isTimeBoxLine =
+			hasTimeBoxPrefix($paragraph.text()) ||
 			$paragraph.is(CONSTANTS.PUB_MWB_CSS_SELECTOR_LINE_WITH_TIME_BOX) ||
 			$paragraph.parents(CONSTANTS.PUB_MWB_CSS_SELECTOR_LINE_WITH_TIME_BOX).length > 0;
 		const text = cleanText($paragraph.text());
@@ -1178,6 +1192,12 @@ function getFieldMinistryTimeBox($: CheerioAPI, contentElements: CheerioSelectio
 		$element.find(CONSTANTS.PUB_MWB_CSS_SELECTOR_LINE_WITH_TIME_BOX).each((_, element) => {
 			timeBoxSelections.push($(element));
 		});
+	}
+	if (timeBoxSelections.length === 0) {
+		for (const $element of contentElements) {
+			const $firstParagraph = $element.find('p').first();
+			if (hasTimeBoxPrefix($firstParagraph.text())) timeBoxSelections.push($firstParagraph);
+		}
 	}
 
 	if (timeBoxSelections.length !== 1) {

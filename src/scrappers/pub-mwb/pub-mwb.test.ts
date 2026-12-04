@@ -61,6 +61,16 @@ beforeEach(() => {
 });
 
 describe('extractFieldMinistryV2', () => {
+	it('extracts the time box when the paragraph container has no text color class', async () => {
+		const result = await extractFieldMinistryV2({
+			html: page([{ headline: 'Hagamos revisitas', content: '<div><p>(4 mins.) Vuelve a hablar.</p></div>' }]),
+		});
+		expect(result[0]).toMatchObject({
+			timeBox: 4,
+			content: [{ kind: 'text', payload: { text: 'Vuelve a hablar.' } }],
+		});
+	});
+
 	it('extracts a simple assignment as one citation text item', async () => {
 		const result = await extractFieldMinistryV2({
 			html: page([
