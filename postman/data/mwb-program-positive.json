@@ -249,5 +249,41 @@
         ]
       }
     }
+  },
+  {
+    "id": "mwb_program_202027001_separate_song_paragraphs",
+    "url": "https://wol.jw.org/es/wol/d/r4/lp-s/202027001",
+    "why": "The program uses separate song paragraphs and a treasures talk with sibling elements. Local Needs has no source text after its time box.",
+    "expected": {
+      "weekDateSpan": "4-10 de enero",
+      "startingSong": {
+        "songNumber": 83
+      },
+      "middleSong": {
+        "songNumber": 2
+      },
+      "closingSong": {
+        "songNumber": 164
+      },
+      "christianLiving": [""],
+      "treasuresTalk": {
+        "heading": "“Tal vez presten atención”",
+        "timeBox": 10,
+        "contentKinds": ["illustration", "point", "point", "point", "callout"]
+      },
+      "bibleRead": {
+        "headline": "Lectura de la Biblia",
+        "text": "Eze 12:17-28 (th lección 11).",
+        "textWithCitations": "[[cite:1]] ([[cite:2]])."
+      },
+      "bibleStudy": {
+        "headline": "Estudio bíblico de la congregación",
+        "contents": "gwt libro 26 párrs. 1-6 y recuadro 26-A.",
+        "references": [
+          "https://wol.jw.org/es/wol/pc/r4/lp-s/202027001/12/0",
+          "https://wol.jw.org/es/wol/pc/r4/lp-s/202027001/13/0"
+        ]
+      }
+    }
   }
 ]
